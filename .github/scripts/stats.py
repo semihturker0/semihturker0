@@ -5,7 +5,8 @@ Not: GitHub'ın takvimi commit'in yanında PR/issue gibi katkıları da sayar; b
 neredeyse hepsi commit olduğu için görselde "commits" yazar.
 
 Üretir:   assets/stats.svg  (7 satır x 26 hafta; her gün bir kare)
-Günceller: README.md içindeki <!-- stats:start --> ... <!-- stats:end --> bloğu
+          assets/card.svg   (istatistik kartı: PR, repo, seri, aktif gün + toplam halkası)
+Günceller: README.md içindeki <!-- stats:... --> ve <!-- card:... --> blokları
            (görselin alt metni toplamı taşır — ekran okuyucu da duyar).
 
 Veri: GitHub'ın kendi katkı takvimi (GraphQL). Renk kademesi de GitHub'ın
@@ -129,6 +130,98 @@ def build_svg(days: list[dict]) -> str:
             + "\n  ".join(out) + "\n</svg>\n")
 
 
+# --- İstatistik kartı (son 12 ay, yalnızca herkese açık sayılar) -------------------------
+# Action'daki GITHUB_TOKEN başka repoları göremez; yerelde de aynı sonuç çıksın diye
+# özel repo/PR sayılmaz. Takvim toplamı ise profilde herkesin gördüğü sayıdır.
+
+CARD_W, CARD_H = LEFT + 27 * (CELL + GAP) - GAP, 184
+
+ICONS = {
+    "pr": '<circle cx="4" cy="3.5" r="2"/><circle cx="4" cy="12.5" r="2"/><path d="M4 5.5v5"/>'
+          '<circle cx="12" cy="12.5" r="2"/><path d="M12 10.5V6a2 2 0 0 0-2-2H7.5M9 2.5 7.5 4 9 5.5"/>',
+    "repo": '<path d="M3 11.5V3.5a1 1 0 0 1 1-1h8.5V13H4.5A1.5 1.5 0 0 1 3 11.5a1.5 1.5 0 0 1 1.5-1.5h8"/>',
+    "branch": '<circle cx="4" cy="3.5" r="2"/><circle cx="4" cy="12.5" r="2"/><circle cx="12" cy="5" r="2"/>'
+              '<path d="M4 5.5v5M12 7c0 3.5-8 2-8 3.5"/>',
+    "bolt": '<path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/>',
+    "cal": '<rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/>',
+}
+
+
+def fetch_profile() -> dict:
+    query = """
+    query($u: String!) {
+      user(login: $u) {
+        pullRequests { totalCount }
+        repositories(ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) { totalCount }
+        repositoriesContributedTo(contributionTypes: [COMMIT, PULL_REQUEST, ISSUE], privacy: PUBLIC) { totalCount }
+        contributionsCollection {
+          contributionCalendar { totalContributions weeks { contributionDays { contributionCount } } }
+        }
+      }
+    }
+    """
+    raw = subprocess.run(["gh", "api", "graphql", "-f", f"query={query}", "-f", f"u={LOGIN}"],
+                         capture_output=True, text=True, check=True).stdout
+    u = json.loads(raw)["data"]["user"]
+    cal = u["contributionsCollection"]["contributionCalendar"]
+    counts = [d["contributionCount"] for w in cal["weeks"] for d in w["contributionDays"]]
+    best = run = 0
+    for c in counts:
+        run = run + 1 if c else 0
+        best = max(best, run)
+    return {
+        "total": cal["totalContributions"],
+        "prs": u["pullRequests"]["totalCount"],
+        "repos": u["repositories"]["totalCount"],
+        "contributed": u["repositoriesContributedTo"]["totalCount"],
+        "streak": best,
+        "active": sum(1 for c in counts if c),
+    }
+
+
+def build_card(p: dict) -> tuple[str, str]:
+    days = lambda n: f"{n} day" if n == 1 else f"{n} days"
+    rows = [
+        ("pr", "Pull requests", str(p["prs"])),
+        ("repo", "Public repositories", str(p["repos"])),
+        ("branch", "Contributed to", str(p["contributed"])),
+        ("bolt", "Longest streak", days(p["streak"])),
+        ("cal", "Active days", str(p["active"])),
+    ]
+    out = [f'<rect x=".5" y=".5" width="{CARD_W - 1}" height="{CARD_H - 1}" rx="8" fill="none" '
+           f'stroke="{MUTED}" stroke-opacity=".35"/>',
+           f'<text x="24" y="36" font-family="{FONT}" font-size="17" font-weight="700" fill="{ACCENT}">'
+           f'GitHub stats <tspan fill="{MUTED}" font-weight="400">· last 12 months</tspan></text>']
+    for i, (icon, label, value) in enumerate(rows):
+        ry = 70 + i * 24
+        out.append(f'<g transform="translate(24 {ry - 12})" fill="none" stroke="{MUTED}" stroke-width="1.4" '
+                   f'stroke-linecap="round" stroke-linejoin="round">{ICONS[icon]}</g>')
+        out.append(f'<text x="50" y="{ry}" font-family="{FONT}" font-size="14" fill="{MUTED}">{label}</text>')
+        out.append(f'<text x="262" y="{ry}" font-family="{FONT}" font-size="14" font-weight="700" '
+                   f'fill="{ACCENT}">{value}</text>')
+
+    # Halka: uydurma bir not yerine toplam commit; açılışta bir kez çizilir.
+    cx, cy, r = CARD_W - 120, 104, 52
+    circ = 2 * 3.14159265 * r
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{MUTED}" stroke-opacity=".16" stroke-width="9"/>')
+    out.append(f'<circle class="ring" cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{ACCENT}" stroke-width="9" '
+               f'stroke-linecap="round" stroke-dasharray="{circ:.1f}" transform="rotate(-90 {cx} {cy})"/>')
+    out.append(f'<text x="{cx}" y="{cy + 6}" text-anchor="middle" font-family="{FONT}" font-size="30" '
+               f'font-weight="700" fill="{ACCENT}">{p["total"]}</text>')
+    out.append(f'<text x="{cx}" y="{cy + 26}" text-anchor="middle" font-family="{FONT}" font-size="12" '
+               f'fill="{MUTED}">{noun(p["total"])}</text>')
+
+    style = (f'.ring{{stroke-dashoffset:0;animation:draw 1.4s cubic-bezier(.3,.7,.3,1) .2s both}}'
+             f'@keyframes draw{{from{{stroke-dashoffset:{circ:.1f}}}}}'
+             f'@media (prefers-reduced-motion:reduce){{.ring{{animation:none}}}}')
+    alt = (f'{p["total"]} {noun(p["total"])} in the last 12 months; {p["prs"]} pull requests; '
+           f'{p["repos"]} public repositories; contributed to {p["contributed"]}; '
+           f'longest streak {days(p["streak"])}; {p["active"]} active days')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{CARD_W}" height="{CARD_H}" '
+            f'viewBox="0 0 {CARD_W} {CARD_H}" role="img" aria-label="{alt}">\n  <style>{style}</style>\n  '
+            + "\n  ".join(out) + "\n</svg>\n"), alt
+
+
 def write_if_changed(path: pathlib.Path, content: str) -> bool:
     if path.exists() and path.read_text(encoding="utf-8") == content:
         return False
@@ -155,10 +248,17 @@ def main() -> None:
         "<!-- stats:end -->"
     )
     updated = re.sub(r"<!-- stats:start -->.*?<!-- stats:end -->", block, text, count=1, flags=re.S)
+
+    card, alt = build_card(fetch_profile())
+    card_changed = write_if_changed(pathlib.Path("assets/card.svg"), card)
+    cv = hashlib.sha1(card.encode("utf-8")).hexdigest()[:8]
+    card_block = f'<!-- card:start -->\n<img src="assets/card.svg?v={cv}" alt="{alt}">\n<!-- card:end -->'
+    updated = re.sub(r"<!-- card:start -->.*?<!-- card:end -->", lambda _: card_block,
+                     updated, count=1, flags=re.S)
     readme_changed = write_if_changed(readme, updated)
 
     print(f"{total} {noun(total)} | svg {'güncellendi' if svg_changed else 'aynı'} | "
-          f"README {'güncellendi' if readme_changed else 'aynı'}")
+          f"kart {'güncellendi' if card_changed else 'aynı'} | README {'güncellendi' if readme_changed else 'aynı'}")
 
 
 if __name__ == "__main__":

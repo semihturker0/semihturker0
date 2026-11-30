@@ -24,7 +24,7 @@ jobs:
 
       - name: Değiştiyse commit'le
         run: |
-          git add README.md assets/stats.svg
+          git add README.md assets/stats.svg assets/card.svg
           if git diff --cached --quiet; then
             echo "değişiklik yok"
             exit 0
