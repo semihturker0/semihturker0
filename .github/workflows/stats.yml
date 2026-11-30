@@ -1,0 +1,35 @@
+# Profil README'sindeki "son 12 haftada N katkı" satırını her gün günceller.
+# Dış servis yok: veri GitHub'ın kendi katkı takviminden, yerleşik GITHUB_TOKEN ile.
+name: stats
+
+on:
+  schedule:
+    - cron: "17 5 * * *" # her gün 05:17 UTC (08:17 TR)
+  workflow_dispatch: # Actions sekmesinden elle de çalıştırılabilir
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Katkı satırını hesapla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOGIN: ${{ github.repository_owner }}
+        run: python3 .github/scripts/stats.py
+
+      - name: Değiştiyse commit'le
+        run: |
+          git add README.md assets/stats.svg
+          if git diff --cached --quiet; then
+            echo "değişiklik yok"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "stats: katkı satırını güncelle"
+          git push
