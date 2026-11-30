@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="630" height="184" viewBox="0 0 630 184" role="img" aria-label="62 commits in the last 12 months; 4 pull requests; 6 public repositories; contributed to 2; longest streak 5 days; 18 active days">
+<svg xmlns="http://www.w3.org/2000/svg" width="630" height="184" viewBox="0 0 630 184" role="img" aria-label="456 commits in the last 12 months; 4 pull requests; 6 public repositories; contributed to 2; longest streak 12 days; 80 active days">
   <style>.ring{stroke-dashoffset:0;animation:draw 1.4s cubic-bezier(.3,.7,.3,1) .2s both}@keyframes draw{from{stroke-dashoffset:326.7}}@media (prefers-reduced-motion:reduce){.ring{animation:none}}</style>
   <rect x=".5" y=".5" width="629" height="183" rx="8" fill="none" stroke="#8b949e" stroke-opacity=".35"/>
   <text x="24" y="36" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="17" font-weight="700" fill="#7b8cde">GitHub stats <tspan fill="#8b949e" font-weight="400">· last 12 months</tspan></text>
@@ -13,12 +13,12 @@
   <text x="262" y="118" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#7b8cde">2</text>
   <g transform="translate(24 130)" fill="none" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/></g>
   <text x="50" y="142" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8b949e">Longest streak</text>
-  <text x="262" y="142" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#7b8cde">5 days</text>
+  <text x="262" y="142" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#7b8cde">12 days</text>
   <g transform="translate(24 154)" fill="none" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></g>
   <text x="50" y="166" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8b949e">Active days</text>
-  <text x="262" y="166" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#7b8cde">18</text>
+  <text x="262" y="166" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#7b8cde">80</text>
   <circle cx="510" cy="104" r="52" fill="none" stroke="#8b949e" stroke-opacity=".16" stroke-width="9"/>
   <circle class="ring" cx="510" cy="104" r="52" fill="none" stroke="#7b8cde" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" transform="rotate(-90 510 104)"/>
-  <text x="510" y="110" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="30" font-weight="700" fill="#7b8cde">62</text>
+  <text x="510" y="110" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="30" font-weight="700" fill="#7b8cde">456</text>
   <text x="510" y="130" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#8b949e">commits</text>
 </svg>
