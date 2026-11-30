@@ -13,7 +13,7 @@ Bilgisayar mühendisliği öğrencisi · siber güvenlik ve sistem programlama
 <br>
 
 <!-- stats:start -->
-<img src="assets/stats.svg" alt="Son 6 ayda 329 katkı">
+<img src="assets/stats.svg" alt="Son 6 ayda 7 katkı">
 <!-- stats:end -->
 
 <br><br>
