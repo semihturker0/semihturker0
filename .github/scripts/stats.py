@@ -1,5 +1,8 @@
 """
-Profil README'sindeki katkı takvimini günceller — son 6 ay, gün gün.
+Profil README'sindeki commit takvimini günceller — son 6 ay, gün gün (etiketler İngilizce).
+
+Not: GitHub'ın takvimi commit'in yanında PR/issue gibi katkıları da sayar; bu hesapta
+neredeyse hepsi commit olduğu için görselde "commits" yazar.
 
 Üretir:   assets/stats.svg  (7 satır x 26 hafta; her gün bir kare)
 Günceller: README.md içindeki <!-- stats:start --> ... <!-- stats:end --> bloğu
@@ -31,8 +34,12 @@ FONT = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 CELL, GAP = 18, 4
 LEFT, TOP = 40, 58   # gün adları için sol boşluk; başlık + ay adları için üst boşluk
 
-MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 LEVELS = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
+
+
+def noun(total: int) -> str:
+    return "commit" if total == 1 else "commits"
 
 
 def cell_style(level: int) -> str:
@@ -81,7 +88,7 @@ def build_svg(days: list[dict]) -> str:
     out = []
 
     out.append(f'<text x="{LEFT}" y="20" font-family="{FONT}" font-size="20" fill="{MUTED}">'
-               f'<tspan fill="{ACCENT}" font-weight="700">{total}</tspan> katkı · son 6 ay</text>')
+               f'<tspan fill="{ACCENT}" font-weight="700">{total}</tspan> {noun(total)} · last 6 months</text>')
 
     # Ay adları: ayın ilk görüldüğü sütunun üstünde. İlk sütun yalnızca bir haftalıksa
     # (ay hemen değişiyorsa) etiket sıkışmasın diye yazılmaz.
@@ -95,7 +102,7 @@ def build_svg(days: list[dict]) -> str:
                            f'font-size="13" fill="{MUTED}">{MONTHS[month - 1]}</text>')
             last_month = month
 
-    for row, name in ((1, "Pzt"), (3, "Çar"), (5, "Cum")):
+    for row, name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
         out.append(f'<text x="0" y="{TOP + row * (CELL + GAP) + CELL - 4}" font-family="{FONT}" '
                    f'font-size="12" fill="{MUTED}">{name}</text>')
 
@@ -105,19 +112,19 @@ def build_svg(days: list[dict]) -> str:
         out.append(f'<rect x="{LEFT + col * (CELL + GAP)}" y="{TOP + row * (CELL + GAP)}" width="{CELL}" '
                    f'height="{CELL}" rx="3" {cell_style(d["level"])}/>')
 
-    # Gösterge: az ▢▢▢▢▢ çok (sağ alt)
+    # Gösterge: less ▢▢▢▢▢ more (sağ alt)
     ly = TOP + grid_h + 14
     lx = width - 5 * (CELL + GAP) + GAP - 34
     out.append(f'<text x="{lx - 8}" y="{ly + CELL - 4}" text-anchor="end" font-family="{FONT}" '
-               f'font-size="12" fill="{MUTED}">az</text>')
+               f'font-size="12" fill="{MUTED}">less</text>')
     for i in range(5):
         out.append(f'<rect x="{lx + i * (CELL + GAP)}" y="{ly}" width="{CELL}" height="{CELL}" rx="3" '
                    f'{cell_style(i)}/>')
     out.append(f'<text x="{lx + 5 * (CELL + GAP) + 4}" y="{ly + CELL - 4}" font-family="{FONT}" '
-               f'font-size="12" fill="{MUTED}">çok</text>')
+               f'font-size="12" fill="{MUTED}">more</text>')
 
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-            f'viewBox="0 0 {width} {height}" role="img" aria-label="Son 6 ayda {total} katkı">\n  '
+            f'viewBox="0 0 {width} {height}" role="img" aria-label="{total} {noun(total)} in the last 6 months">\n  '
             + "\n  ".join(out) + "\n</svg>\n")
 
 
@@ -139,13 +146,13 @@ def main() -> None:
     text = readme.read_text(encoding="utf-8")
     block = (
         "<!-- stats:start -->\n"
-        f'<img src="assets/stats.svg" alt="Son 6 ayda {total} katkı">\n'
+        f'<img src="assets/stats.svg" alt="{total} {noun(total)} in the last 6 months">\n'
         "<!-- stats:end -->"
     )
     updated = re.sub(r"<!-- stats:start -->.*?<!-- stats:end -->", block, text, count=1, flags=re.S)
     readme_changed = write_if_changed(readme, updated)
 
-    print(f"{total} katkı | svg {'güncellendi' if svg_changed else 'aynı'} | "
+    print(f"{total} {noun(total)} | svg {'güncellendi' if svg_changed else 'aynı'} | "
           f"README {'güncellendi' if readme_changed else 'aynı'}")
 
 

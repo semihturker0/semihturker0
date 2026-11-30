@@ -1,4 +1,4 @@
-# Profil README'sindeki "son 12 haftada N katkı" satırını her gün günceller.
+# Profil README'sindeki commit takvimini (son 6 ay, gün gün) her gün günceller.
 # Dış servis yok: veri GitHub'ın kendi katkı takviminden, yerleşik GITHUB_TOKEN ile.
 name: stats
 
@@ -31,5 +31,5 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "stats: katkı satırını güncelle"
+          git commit -m "stats: update commit calendar"
           git push

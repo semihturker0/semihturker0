@@ -2,18 +2,18 @@
 
 # Semih Türker
 
-Bilgisayar mühendisliği öğrencisi · siber güvenlik ve sistem programlama
+Computer engineering student · cyber security & systems programming
 
 <br>
 
 <img src="assets/ilgi.svg" alt="C, C++, Assembly, Linux, Bash, Python, Kali Linux, Raspberry Pi">
 
-<sub>siber güvenlik · kriptografi · gömülü sistemler · tersine mühendislik</sub>
+<sub>cyber security · cryptography · embedded systems · reverse engineering</sub>
 
 <br>
 
 <!-- stats:start -->
-<img src="assets/stats.svg" alt="Son 6 ayda 7 katkı">
+<img src="assets/stats.svg" alt="329 commits in the last 6 months">
 <!-- stats:end -->
 
 <br><br>
