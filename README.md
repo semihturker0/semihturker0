@@ -21,7 +21,7 @@
 <br><br>
 
 <!-- vault:start -->
-<img src="assets/vault.svg?v=91fd210b" alt="Crack the vault, round 1: 0 guesses; 0 vaults cracked">
+<img src="assets/vault.svg?v=2e24bd85" alt="Crack the vault, round 1: 1 guess; last guess 0x1A2B scored 0 exact, 0 misplaced; 0 vaults cracked">
 
 <b><a href="https://github.com/semihturker0/semihturker0/issues/new?title=vault%3A%20%3F%3F%3F%3F&amp;body=Replace%20%3F%3F%3F%3F%20in%20the%20title%20with%204%20hex%20digits%20%280-9%2C%20A-F%29%2C%20e.g.%20%60vault%3A%203A9F%60%2C%20and%20submit.%0A%0AA%20bot%20answers%20in%20about%20a%20minute%20and%20closes%20the%20issue%3A%0A%E2%97%8F%20right%20digit%20in%20the%20right%20place%2C%20%E2%97%8B%20right%20digit%20in%20the%20wrong%20place.">Make a guess</a></b> &nbsp;·&nbsp; 4 hex digits in the issue title, e.g. <code>vault: 3A9F</code>
 
