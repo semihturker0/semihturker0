@@ -1,0 +1,56 @@
+# Kasayı kır: "vault: XXXX" başlıklı her yeni issue bir tahmindir.
+# Betik durumu günceller; push başarılı olursa issue'ya sonuç yazılır ve kapatılır.
+#
+# Concurrency grubu KULLANILMIYOR: GitHub bekleyen çalıştırmalardan yalnızca sonuncusunu
+# tutar, aradakiler iptal olur ve o tahminler cevapsız kalırdı. Bunun yerine her çalıştırma
+# en güncel main'i alıp yeniden hesaplar; push çakışırsa baştan dener.
+#
+# Güvenlik: issue başlığı/gövdesi hiçbir yerde ${{ }} ile shell'e gömülmez — betik
+# olay dosyasından (GITHUB_EVENT_PATH) okur.
+name: vault
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  guess:
+    if: startsWith(github.event.issue.title, 'vault')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tahmini işle ve kaydet
+        id: play
+        env:
+          VAULT_SECRET: ${{ secrets.VAULT_SECRET }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 .github/scripts/vault.py
+            git add vault/state.json assets/vault.svg README.md
+            if git diff --cached --quiet; then echo "saved=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+            git commit -q -m "vault: guess from #$ISSUE"
+            if git push -q origin HEAD:main; then echo "saved=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep $((RANDOM % 6 + 2))
+          done
+          exit 1
+
+      - name: Yanıtla ve kapat
+        if: steps.play.outputs.saved == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          if [ -s "$RUNNER_TEMP/reply.md" ]; then
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/reply.md"
+          fi
+          gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY"
