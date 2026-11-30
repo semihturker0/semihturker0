@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="630" height="242" viewBox="0 0 630 242" role="img" aria-label="9 commits in the last 6 months">
-  <text x="40" y="20" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" fill="#8b949e"><tspan fill="#7b8cde" font-weight="700">9</tspan> commits · last 6 months</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="630" height="242" viewBox="0 0 630 242" role="img" aria-label="10 commits in the last 6 months">
+  <text x="40" y="20" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" fill="#8b949e"><tspan fill="#7b8cde" font-weight="700">10</tspan> commits · last 6 months</text>
   <text x="62" y="48" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#8b949e">Jun</text>
   <text x="150" y="48" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#8b949e">Jul</text>
   <text x="238" y="48" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#8b949e">Aug</text>
@@ -182,8 +182,8 @@
   <rect x="568" y="124" width="18" height="18" rx="3" fill="#8b949e" fill-opacity="0.16"/>
   <rect x="568" y="146" width="18" height="18" rx="3" fill="#8b949e" fill-opacity="0.16"/>
   <rect x="568" y="168" width="18" height="18" rx="3" fill="#8b949e" fill-opacity="0.16"/>
-  <rect x="568" y="190" width="18" height="18" rx="3" fill="#7b8cde" fill-opacity="0.55"/>
-  <rect x="590" y="58" width="18" height="18" rx="3" fill="#7b8cde" fill-opacity="0.55"/>
+  <rect x="568" y="190" width="18" height="18" rx="3" fill="#7b8cde" fill-opacity="1.0"/>
+  <rect x="590" y="58" width="18" height="18" rx="3" fill="#7b8cde" fill-opacity="1.0"/>
   <rect x="590" y="80" width="18" height="18" rx="3" fill="#8b949e" fill-opacity="0.16"/>
   <rect x="590" y="102" width="18" height="18" rx="3" fill="#8b949e" fill-opacity="0.16"/>
   <rect x="590" y="124" width="18" height="18" rx="3" fill="#8b949e" fill-opacity="0.16"/>
