@@ -18,6 +18,7 @@ Dosyalar yalnızca içerik değiştiyse yeniden yazılır; Action her gün boş 
 """
 
 import datetime as dt
+import hashlib
 import json
 import os
 import pathlib
@@ -140,13 +141,17 @@ def main() -> None:
     days = fetch_days()
     total = sum(d["count"] for d in days)
 
-    svg_changed = write_if_changed(pathlib.Path("assets/stats.svg"), build_svg(days))
+    svg = build_svg(days)
+    svg_changed = write_if_changed(pathlib.Path("assets/stats.svg"), svg)
+    # Önbellek kırıcı: adres görselin içeriğiyle değişir. GitHub README görsellerini
+    # adrese göre önbelleğe alıyor; aynı adreste eski kopya günlerce görünebiliyordu.
+    version = hashlib.sha1(svg.encode("utf-8")).hexdigest()[:8]
 
     readme = pathlib.Path("README.md")
     text = readme.read_text(encoding="utf-8")
     block = (
         "<!-- stats:start -->\n"
-        f'<img src="assets/stats.svg" alt="{total} {noun(total)} in the last 6 months">\n'
+        f'<img src="assets/stats.svg?v={version}" alt="{total} {noun(total)} in the last 6 months">\n'
         "<!-- stats:end -->"
     )
     updated = re.sub(r"<!-- stats:start -->.*?<!-- stats:end -->", block, text, count=1, flags=re.S)
