@@ -1,19 +1,8 @@
 {
  "round": 1,
- "guesses": [
-  {
-   "n": 1,
-   "guess": "1A2B",
-   "exact": 0,
-   "near": 0,
-   "user": "semihturker0",
-   "at": "2026-11-30T15:03:32+00:00"
-  }
- ],
+ "guesses": [],
  "history": [],
- "last_seen": {
-  "semihturker0": "2026-11-30T15:03:32+00:00"
- },
+ "last_seen": {},
  "processed": [
   1
  ]
