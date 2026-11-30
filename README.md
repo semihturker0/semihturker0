@@ -13,7 +13,7 @@ Computer engineering student · cyber security & systems programming
 <br>
 
 <!-- stats:start -->
-<img src="assets/stats.svg" alt="329 commits in the last 6 months">
+<img src="assets/stats.svg" alt="9 commits in the last 6 months">
 <!-- stats:end -->
 
 <br><br>
