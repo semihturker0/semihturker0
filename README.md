@@ -9,13 +9,13 @@
 <br><br>
 
 <!-- card:start -->
-<img src="assets/card.svg?v=e4f2731f" alt="460 commits in the last 12 months; 4 pull requests; 6 public repositories; contributed to 2; longest streak 12 days; 81 active days">
+<img src="assets/card.svg?v=e535878e" alt="443 commits in the last 12 months; 4 pull requests; 5 public repositories; contributed to 2; longest streak 12 days; 78 active days">
 <!-- card:end -->
 
 <br><br>
 
 <!-- stats:start -->
-<img src="assets/stats.svg?v=6d04ceed" alt="393 commits in the last 6 months">
+<img src="assets/stats.svg?v=2eeef56a" alt="394 commits in the last 6 months">
 <!-- stats:end -->
 
 <br><br>
