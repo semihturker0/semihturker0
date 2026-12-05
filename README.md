@@ -15,7 +15,7 @@
 <br><br>
 
 <!-- stats:start -->
-<img src="assets/stats.svg?v=2eeef56a" alt="394 commits in the last 6 months">
+<img src="assets/stats.svg?v=d665a70d" alt="394 commits in the last 6 months">
 <!-- stats:end -->
 
 <br><br>
