@@ -1,9 +1,21 @@
 {
  "round": 1,
- "guesses": [],
+ "guesses": [
+  {
+   "n": 1,
+   "guess": "3A9F",
+   "exact": 0,
+   "near": 1,
+   "user": "B3rou",
+   "at": "2026-12-08T00:58:11+00:00"
+  }
+ ],
  "history": [],
- "last_seen": {},
+ "last_seen": {
+  "B3rou": "2026-12-08T00:58:11+00:00"
+ },
  "processed": [
-  1
+  1,
+  2
  ]
 }
