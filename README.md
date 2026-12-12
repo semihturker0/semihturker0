@@ -1,7 +1,7 @@
 
 <div align="center">
 
-<img src="assets/tools.svg" alt="C, C++, Assembly, Linux, Bash, Python, Kali Linux, Raspberry Pi">
+<img src="assets/tools.svg?v=2" alt="C, C++, Assembly, Linux, Bash, Python, Kali Linux, Raspberry Pi">
 
 <br><br>
 
