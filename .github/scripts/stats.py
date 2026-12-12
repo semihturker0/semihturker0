@@ -6,8 +6,10 @@ neredeyse hepsi commit olduğu için görselde "commits" yazar.
 
 Üretir:   assets/stats.svg  (7 satır x 26 hafta; her gün bir kare)
           assets/card.svg   (istatistik kartı: PR, repo, seri, aktif gün + toplam halkası)
-Günceller: README.md içindeki <!-- stats:... --> ve <!-- card:... --> blokları
-           (görselin alt metni toplamı taşır — ekran okuyucu da duyar).
+          assets/langs.svg  (herkese açık repolardaki dil dağılımı çubuğu)
+          assets/doodle.svg (el çizimi: haftanın hangi günü kaç commit — pastel boya tarzı)
+Günceller: README.md içindeki <!-- stats/card/langs/doodle:... --> blokları
+           (görselin alt metni sayıları taşır — ekran okuyucu da duyar).
 
 Veri: GitHub'ın kendi katkı takvimi (GraphQL). Renk kademesi de GitHub'ın
 hesapladığı yoğunluk seviyesinden (contributionLevel) gelir, yani profildeki
@@ -20,16 +22,19 @@ Dosyalar yalnızca içerik değiştiyse yeniden yazılır; Action her gün boş 
 
 import datetime as dt
 import hashlib
+import base64
 import json
+import math
 import os
 import pathlib
+import random
 import re
 import subprocess
 
 LOGIN = os.environ.get("LOGIN", "semihturker0")
 WEEKS = 26
 
-ACCENT = "#7b8cde"   # semihturker.dev indigo
+ACCENT = "#3fb950"   # fosfor yeşili
 MUTED = "#8b949e"    # GitHub'ın açık ve koyu temada okunan gri tonu
 FONT = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 
@@ -155,7 +160,7 @@ def fetch_profile() -> dict:
         repositories(ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) { totalCount }
         repositoriesContributedTo(contributionTypes: [COMMIT, PULL_REQUEST, ISSUE], privacy: PUBLIC) { totalCount }
         contributionsCollection {
-          contributionCalendar { totalContributions weeks { contributionDays { contributionCount } } }
+          contributionCalendar { totalContributions weeks { contributionDays { contributionCount weekday } } }
         }
       }
     }
@@ -165,6 +170,10 @@ def fetch_profile() -> dict:
     u = json.loads(raw)["data"]["user"]
     cal = u["contributionsCollection"]["contributionCalendar"]
     counts = [d["contributionCount"] for w in cal["weeks"] for d in w["contributionDays"]]
+    by_day = [0] * 7   # GitHub: 0 = pazar
+    for w in cal["weeks"]:
+        for d in w["contributionDays"]:
+            by_day[d["weekday"]] += d["contributionCount"]
     best = run = 0
     for c in counts:
         run = run + 1 if c else 0
@@ -176,6 +185,7 @@ def fetch_profile() -> dict:
         "contributed": u["repositoriesContributedTo"]["totalCount"],
         "streak": best,
         "active": sum(1 for c in counts if c),
+        "weekdays": by_day[1:] + by_day[:1],   # pazartesi .. pazar
     }
 
 
@@ -222,6 +232,195 @@ def build_card(p: dict) -> tuple[str, str]:
             + "\n  ".join(out) + "\n</svg>\n"), alt
 
 
+# --- Dil dağılımı (herkese açık, fork olmayan repolar; bayt oranı) ------------------------
+
+LANG_H = 96
+LANG_TOP = 4   # en büyük 4 dil ayrı, gerisi "Other"
+
+
+def fetch_langs() -> list[tuple[str, str, int]]:
+    query = """
+    query($u: String!) {
+      user(login: $u) {
+        repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
+          nodes { languages(first: 20) { edges { size node { name color } } } }
+        }
+      }
+    }
+    """
+    raw = subprocess.run(["gh", "api", "graphql", "-f", f"query={query}", "-f", f"u={LOGIN}"],
+                         capture_output=True, text=True, check=True).stdout
+    sizes: dict[str, int] = {}
+    colors: dict[str, str] = {}
+    for repo in json.loads(raw)["data"]["user"]["repositories"]["nodes"]:
+        for e in repo["languages"]["edges"]:
+            name = e["node"]["name"]
+            sizes[name] = sizes.get(name, 0) + e["size"]
+            colors[name] = e["node"]["color"] or MUTED
+    ranked = sorted(sizes.items(), key=lambda kv: (-kv[1], kv[0]))
+    out = [(n, colors[n], b) for n, b in ranked[:LANG_TOP]]
+    rest = sum(b for _, b in ranked[LANG_TOP:])
+    if rest:
+        out.append(("Other", MUTED, rest))
+    return out
+
+
+def build_langs(langs: list[tuple[str, str, int]]) -> tuple[str, str]:
+    total = sum(b for _, _, b in langs) or 1
+    pct = lambda b: f"{100 * b / total:.1f}%"
+    x0, bw, by, bh = 24, CARD_W - 48, 44, 10
+    out = [f'<rect x=".5" y=".5" width="{CARD_W - 1}" height="{LANG_H - 1}" rx="8" fill="none" '
+           f'stroke="{MUTED}" stroke-opacity=".35"/>',
+           f'<text x="24" y="28" font-family="{FONT}" font-size="15" font-weight="700" fill="{ACCENT}">'
+           f'Languages <tspan fill="{MUTED}" font-weight="400">· public repositories</tspan></text>',
+           f'<clipPath id="bar"><rect x="{x0}" y="{by}" width="{bw}" height="{bh}" rx="{bh / 2}"/></clipPath>',
+           f'<rect x="{x0}" y="{by}" width="{bw}" height="{bh}" rx="{bh / 2}" fill="{MUTED}" fill-opacity=".16"/>']
+    x = float(x0)
+    segs = []
+    for name, color, b in langs:
+        w = bw * b / total
+        segs.append(f'<rect x="{x:.1f}" y="{by}" width="{max(w - 2, 1):.1f}" height="{bh}" fill="{color}"/>')
+        x += w
+    out.append(f'<g clip-path="url(#bar)">{"".join(segs)}</g>')
+    lx = x0
+    for name, color, b in langs:
+        label = f"{name} {pct(b)}"
+        out.append(f'<circle cx="{lx + 5}" cy="{by + 30}" r="5" fill="{color}"/>')
+        out.append(f'<text x="{lx + 16}" y="{by + 34.5}" font-family="{FONT}" font-size="13" fill="{MUTED}">'
+                   f'{name} <tspan fill="{ACCENT}" font-weight="700">{pct(b)}</tspan></text>')
+        lx += 16 + len(label) * 7.9 + 22
+    alt = "Languages in public repositories: " + ", ".join(f"{n} {pct(b)}" for n, _, b in langs)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{CARD_W}" height="{LANG_H}" '
+            f'viewBox="0 0 {CARD_W} {LANG_H}" role="img" aria-label="{alt}">\n  '
+            + "\n  ".join(out) + "\n</svg>\n"), alt
+
+
+# --- El çizimi grafik: haftanın günlerine göre commit ------------------------------------
+# Pastel boyayla çizilmiş gibi: titrek çizgiler, karalama dolgu, gülen güneş. Aynı resim
+# üç farklı titremeyle çizilir ve sırayla gösterilir ("kaynayan çizgi" — elle çizilmiş
+# animasyonlardaki gibi). Titreme sabit tohumlu: veri değişmedikçe dosya değişmez.
+# Yazı: Gochi Hand (SIL OFL 1.1), görsele gömülü — dışarıdan hiçbir şey yüklenmez.
+
+DOODLE_W, DOODLE_H = CARD_W, 310
+SUN = "#d29922"
+PEN = MUTED
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+HAND_FONT = pathlib.Path(__file__).resolve().parent.parent / "fonts" / "GochiHand-latin.woff2"
+
+
+def _smooth(pts: list[tuple[float, float]]) -> str:
+    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
+    for a, b in zip(pts[1:-1], pts[2:]):
+        d += f"Q{a[0]:.1f} {a[1]:.1f} {(a[0] + b[0]) / 2:.1f} {(a[1] + b[1]) / 2:.1f}"
+    return d + f"L{pts[-1][0]:.1f} {pts[-1][1]:.1f}"
+
+
+def _line(rng, x1, y1, x2, y2, j=1.6) -> str:
+    n = max(2, int(math.hypot(x2 - x1, y2 - y1) // 26))
+    return _smooth([(x1 + (x2 - x1) * i / n + rng.uniform(-j, j), y1 + (y2 - y1) * i / n + rng.uniform(-j, j))
+                    for i in range(n + 1)])
+
+
+def _blob(rng, cx, cy, r, j=1.5) -> str:
+    start = rng.uniform(0, 6.28)
+    pts = []
+    for i in range(15):                       # tam turdan biraz fazla: uçlar üst üste biner
+        a = start + i * 6.283 / 13
+        rr = r + rng.uniform(-j, j)
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    return _smooth(pts)
+
+
+def _scribble(rng, x, y, w, h, step=15.0) -> str:
+    pts, yy, left = [], y + h - 2, True
+    while yy > y + 1:
+        pts.append((x + 3 + rng.uniform(-2.5, 2) if left else x + w - 3 + rng.uniform(-2, 2.5), yy + rng.uniform(-1, 1)))
+        yy -= step / 2
+        left = not left
+    if len(pts) < 2:
+        return ""
+    return "M" + "L".join(f"{px:.1f} {py:.1f}" for px, py in pts)
+
+
+def _doodle_frame(rng, counts: list[int]) -> str:
+    stroke = lambda d, color, w=2.0, op=1.0: (f'<path d="{d}" stroke="{color}" stroke-width="{w}" '
+                                              f'stroke-opacity="{op}"/>') if d else ""
+    text = lambda x, y, t, size, color, anchor="middle": (
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{color}" text-anchor="{anchor}" '
+        f'transform="rotate({rng.uniform(-3, 3):.1f} {x:.1f} {y:.1f})">{t}</text>')
+    o = []
+    x0, x1, base, top = 62, DOODLE_W - 44, 248, 126
+    peak = max(max(counts), 1)
+    best = counts.index(max(counts))
+
+    # başlık + altı çizili
+    o.append(text(40, 44, "which days do i commit?", 30, ACCENT, "start"))
+    o.append(stroke(_line(rng, 40, 56, 318, 54, 2.0), ACCENT, 3, .7))
+
+    # gülen güneş
+    sx, sy, sr = DOODLE_W - 72, 52, 20
+    o.append(stroke(_scribble(rng, sx - sr + 4, sy - sr + 5, 2 * sr - 8, 2 * sr - 9, 11), SUN, 3.5, .5))
+    o.append(stroke(_blob(rng, sx, sy, sr), SUN, 2.4))
+    for i in range(9):
+        a = i * 6.283 / 9 + rng.uniform(-.08, .08)
+        o.append(stroke(_line(rng, sx + (sr + 7) * math.cos(a), sy + (sr + 7) * math.sin(a),
+                              sx + (sr + 17) * math.cos(a), sy + (sr + 17) * math.sin(a), 1.0), SUN, 2.4))
+    o.append(f'<circle cx="{sx - 7}" cy="{sy - 5}" r="2" fill="{SUN}"/><circle cx="{sx + 7}" cy="{sy - 5}" r="2" fill="{SUN}"/>')
+    o.append(stroke(_smooth([(sx - 9 + rng.uniform(-1, 1), sy + 4), (sx, sy + 12 + rng.uniform(-1, 1)),
+                             (sx + 9 + rng.uniform(-1, 1), sy + 4)]), SUN, 2.2))
+
+    # eksenler (kurşun kalem)
+    o.append(stroke(_line(rng, x0, top - 22, x0, base + 3), PEN, 2.2))
+    o.append(stroke(_line(rng, x0 - 4, base, x1 + 6, base), PEN, 2.2))
+
+    slot = (x1 - x0 - 16) / 7
+    bw = slot * .6
+    for i, c in enumerate(counts):
+        bx = x0 + 16 + i * slot + (slot - bw) / 2
+        h = (base - top) * c / peak
+        cx = bx + bw / 2
+        if c:
+            h = max(h, 6)
+            o.append(stroke(_scribble(rng, bx, base - h, bw, h), ACCENT, 4, .6))
+            for _ in range(2):   # kenar iki kez geçilir: elle çizilmiş gibi
+                o.append(stroke(_line(rng, bx, base, bx + rng.uniform(-1, 1), base - h), ACCENT))
+                o.append(stroke(_line(rng, bx - 2, base - h, bx + bw + 2, base - h), ACCENT))
+                o.append(stroke(_line(rng, bx + bw, base - h, bx + bw + rng.uniform(-1, 1), base), ACCENT))
+            o.append(text(cx, base - h - 9, str(c), 21, ACCENT))
+        else:
+            o.append(text(cx + 4, base - 12, "z z z", 17, PEN))
+        o.append(text(cx, base + 26, DAYS[i], 21, PEN))
+
+    # en yoğun güne ok: yazı çubuğun yanında, ok çubuğun üst köşesine iner
+    if max(counts):
+        bx = x0 + 16 + best * slot + slot / 2
+        bt = base - max((base - top) * counts[best] / peak, 6)
+        side = -1 if best >= 4 else 1          # yazı grafiğin içinde kalsın
+        tx, ex, ey = bx + side * 50, bx + side * (bw / 2 + 7), bt + 16
+        o.append(text(tx, bt - 16, "best day!", 21, SUN, "start" if side > 0 else "end"))
+        o.append(stroke(_smooth([(tx + side * 34, bt - 8), (tx + side * 30 + rng.uniform(-2, 2), bt + 12), (ex, ey)]), SUN, 2.2))
+        o.append(stroke(_line(rng, ex, ey, ex + side * 10, ey - 6, .8), SUN, 2.2))
+        o.append(stroke(_line(rng, ex, ey, ex + side * 9, ey + 6, .8), SUN, 2.2))
+    return "".join(o)
+
+
+def build_doodle(counts: list[int]) -> tuple[str, str]:
+    rng = random.Random(1907)
+    font = base64.b64encode(HAND_FONT.read_bytes()).decode("ascii")
+    frames = "\n  ".join(f'<g class="f f{i}">{_doodle_frame(rng, counts)}</g>' for i in (1, 2, 3))
+    style = (f'@font-face{{font-family:GH;src:url(data:font/woff2;base64,{font}) format("woff2")}}'
+             "text{font-family:GH,'Comic Sans MS','Chalkboard SE','Segoe Print',cursive}"
+             "path{fill:none;stroke-linecap:round;stroke-linejoin:round}"
+             ".f{opacity:0;animation:boil .9s step-end infinite}.f2{animation-delay:-.6s}.f3{animation-delay:-.3s}"
+             "@keyframes boil{0%{opacity:1}33.33%{opacity:0}}"
+             "@media (prefers-reduced-motion:reduce){.f{animation:none}.f1{opacity:1}}")
+    alt = "Hand-drawn chart of commits by weekday, last 12 months: " + ", ".join(
+        f"{d} {c}" for d, c in zip(DAYS, counts))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{DOODLE_W}" height="{DOODLE_H}" '
+            f'viewBox="0 0 {DOODLE_W} {DOODLE_H}" role="img" aria-label="{alt}">\n  <style>{style}</style>\n  '
+            + frames + "\n</svg>\n"), alt
+
+
 def write_if_changed(path: pathlib.Path, content: str) -> bool:
     if path.exists() and path.read_text(encoding="utf-8") == content:
         return False
@@ -249,16 +448,21 @@ def main() -> None:
     )
     updated = re.sub(r"<!-- stats:start -->.*?<!-- stats:end -->", block, text, count=1, flags=re.S)
 
-    card, alt = build_card(fetch_profile())
-    card_changed = write_if_changed(pathlib.Path("assets/card.svg"), card)
-    cv = hashlib.sha1(card.encode("utf-8")).hexdigest()[:8]
-    card_block = f'<!-- card:start -->\n<img src="assets/card.svg?v={cv}" alt="{alt}">\n<!-- card:end -->'
-    updated = re.sub(r"<!-- card:start -->.*?<!-- card:end -->", lambda _: card_block,
-                     updated, count=1, flags=re.S)
+    profile = fetch_profile()
+    changed = {}
+    for name, (image, alt) in (("card", build_card(profile)),
+                               ("langs", build_langs(fetch_langs())),
+                               ("doodle", build_doodle(profile["weekdays"]))):
+        changed[name] = write_if_changed(pathlib.Path(f"assets/{name}.svg"), image)
+        v = hashlib.sha1(image.encode("utf-8")).hexdigest()[:8]
+        block = f'<!-- {name}:start -->\n<img src="assets/{name}.svg?v={v}" alt="{alt}">\n<!-- {name}:end -->'
+        updated = re.sub(rf"<!-- {name}:start -->.*?<!-- {name}:end -->", lambda _: block,
+                         updated, count=1, flags=re.S)
     readme_changed = write_if_changed(readme, updated)
 
     print(f"{total} {noun(total)} | svg {'güncellendi' if svg_changed else 'aynı'} | "
-          f"kart {'güncellendi' if card_changed else 'aynı'} | README {'güncellendi' if readme_changed else 'aynı'}")
+          + " | ".join(f"{n} {'güncellendi' if c else 'aynı'}" for n, c in changed.items())
+          + f" | README {'güncellendi' if readme_changed else 'aynı'}")
 
 
 if __name__ == "__main__":

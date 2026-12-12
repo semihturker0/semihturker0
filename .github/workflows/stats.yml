@@ -1,4 +1,4 @@
-# Profil README'sindeki commit takvimini (son 6 ay, gün gün) her gün günceller.
+# Profil README'sindeki görselleri (commit takvimi, kart, dil çubuğu, el çizimi grafik) her gün günceller.
 # Dış servis yok: veri GitHub'ın kendi katkı takviminden, yerleşik GITHUB_TOKEN ile.
 name: stats
 
@@ -24,12 +24,12 @@ jobs:
 
       - name: Değiştiyse commit'le
         run: |
-          git add README.md assets/stats.svg assets/card.svg
+          git add README.md assets/stats.svg assets/card.svg assets/langs.svg assets/doodle.svg
           if git diff --cached --quiet; then
             echo "değişiklik yok"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "stats: update commit calendar"
+          git commit -m "stats: update profile charts"
           git pull --rebase -q origin main && git push

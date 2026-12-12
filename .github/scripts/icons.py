@@ -23,8 +23,8 @@ SIZE = 64                  # ekranda simge başına piksel (skillicons varsayıl
 ASM = f"""<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
 <rect width="256" height="256" rx="60" fill="#242938"/>
 <text x="128" y="150" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
-      font-size="78" font-weight="700" fill="#7B8CDE">ASM</text>
-<rect x="64" y="176" width="128" height="10" rx="5" fill="#7B8CDE" opacity="0.45"/>
+      font-size="78" font-weight="700" fill="#3FB950">ASM</text>
+<rect x="64" y="176" width="128" height="10" rx="5" fill="#3FB950" opacity="0.45"/>
 </svg>"""
 
 

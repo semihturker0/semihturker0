@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="630" height="96" viewBox="0 0 630 96" role="img" aria-label="Languages in public repositories: Rust 79.1%, Slint 19.1%, Shell 1.0%, Inno Setup 0.5%, Other 0.3%">
+  <rect x=".5" y=".5" width="629" height="95" rx="8" fill="none" stroke="#8b949e" stroke-opacity=".35"/>
+  <text x="24" y="28" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#3fb950">Languages <tspan fill="#8b949e" font-weight="400">· public repositories</tspan></text>
+  <clipPath id="bar"><rect x="24" y="44" width="582" height="10" rx="5.0"/></clipPath>
+  <rect x="24" y="44" width="582" height="10" rx="5.0" fill="#8b949e" fill-opacity=".16"/>
+  <g clip-path="url(#bar)"><rect x="24.0" y="44" width="458.2" height="10" fill="#dea584"/><rect x="484.2" y="44" width="109.1" height="10" fill="#2379F4"/><rect x="595.4" y="44" width="3.9" height="10" fill="#89e051"/><rect x="601.2" y="44" width="1.0" height="10" fill="#264b99"/><rect x="604.0" y="44" width="1.0" height="10" fill="#8b949e"/></g>
+  <circle cx="29" cy="74" r="5" fill="#dea584"/>
+  <text x="40" y="78.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#8b949e">Rust <tspan fill="#3fb950" font-weight="700">79.1%</tspan></text>
+  <circle cx="146.0" cy="74" r="5" fill="#2379F4"/>
+  <text x="157.0" y="78.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#8b949e">Slint <tspan fill="#3fb950" font-weight="700">19.1%</tspan></text>
+  <circle cx="270.9" cy="74" r="5" fill="#89e051"/>
+  <text x="281.9" y="78.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#8b949e">Shell <tspan fill="#3fb950" font-weight="700">1.0%</tspan></text>
+  <circle cx="387.9" cy="74" r="5" fill="#264b99"/>
+  <text x="398.9" y="78.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#8b949e">Inno Setup <tspan fill="#3fb950" font-weight="700">0.5%</tspan></text>
+  <circle cx="544.4" cy="74" r="5" fill="#8b949e"/>
+  <text x="555.4" y="78.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#8b949e">Other <tspan fill="#3fb950" font-weight="700">0.3%</tspan></text>
+</svg>
