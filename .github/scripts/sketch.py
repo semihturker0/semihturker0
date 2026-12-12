@@ -1,8 +1,7 @@
 """
 Ortak el çizimi araçları — profildeki bütün görseller aynı "pastel boya" diliyle çizilir.
 
-Titrek çizgiler, karalama dolgular, el yazısı. Her görsel üç farklı titremeyle çizilir ve
-kareler sırayla gösterilir ("kaynayan çizgi" — elle çizilmiş animasyonlardaki gibi).
+Titrek çizgiler, karalama dolgular, el yazısı. Görseller durağandır (hareket yok).
 Titreme sabit tohumlu: veri değişmedikçe dosya da değişmez.
 
 Yazı: Gochi Hand (SIL OFL 1.1), görsele gömülü — dışarıdan hiçbir şey yüklenmez.
@@ -17,7 +16,7 @@ ACCENT = "#3fb950"   # fosfor yeşili
 PEN = "#8b949e"      # kurşun kalem: GitHub'ın açık ve koyu temada okunan grisi
 SUN = "#d29922"      # ikinci boya: kehribar
 SEED = 1907
-FRAMES = 3
+FRAMES = 1   # 1 = durağan. Daha fazlası aynı resmi farklı titremelerle üst üste çizer (animasyon için).
 
 _FONT = pathlib.Path(__file__).resolve().parent.parent / "fonts" / "GochiHand-latin.woff2"
 
@@ -26,10 +25,7 @@ def style() -> str:
     font = base64.b64encode(_FONT.read_bytes()).decode("ascii")
     return (f'@font-face{{font-family:GH;src:url(data:font/woff2;base64,{font}) format("woff2")}}'
             "text{font-family:GH,'Comic Sans MS','Chalkboard SE','Segoe Print',cursive}"
-            "path{stroke-linecap:round;stroke-linejoin:round}"
-            ".f{opacity:0;animation:boil .9s step-end infinite}.f2{animation-delay:-.6s}.f3{animation-delay:-.3s}"
-            "@keyframes boil{0%{opacity:1}33.33%{opacity:0}}"
-            "@media (prefers-reduced-motion:reduce){.f{animation:none}.f1{opacity:1}}")
+            "path{stroke-linecap:round;stroke-linejoin:round}")
 
 
 def smooth(pts) -> str:
@@ -123,13 +119,13 @@ class Pen:
 
 
 def wrap(width: int, height: int, draw, alt: str, viewbox: str | None = None, defs: str = "") -> str:
-    """draw(pen, kare_no) üç kez çağrılır; kareler sırayla görünen üç katman olur."""
+    """draw(pen, kare_no) her kare için bir kez çağrılır (şu an tek kare)."""
     rng = random.Random(SEED)
     frames = []
     for i in range(1, FRAMES + 1):
         pen = Pen(rng)
         draw(pen, i)
-        frames.append(f'<g class="f f{i}">{pen.svg()}</g>')
+        frames.append(f'<g>{pen.svg()}</g>')
     vb = viewbox or f"0 0 {width} {height}"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="{vb}" '
             f'role="img" aria-label="{alt}">\n  <style>{style()}</style>\n  {defs}'
