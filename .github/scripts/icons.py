@@ -3,7 +3,7 @@ assets/tools.svg — ilgi alanı simgeleri, TEK görselde, el çizimi tarzında 
 
 Simgeler skillicons.dev'den (MIT, github.com/tandpfun/skill-icons) bir kez indirilip
 birleştirilir; Assembly orada olmadığı için aynı tarzda elle çizilir. Kenarlar bir
-gürültü filtresiyle yamultulur (durağan), altlarına el yazısıyla adları yazılır.
+gürültü filtresiyle yamultulur (kareler sketch.py'deki hızla değişir), altlarına el yazısıyla adları yazılır.
 Sonuç repoda durur: dış servis çökse bile README bozulmaz. Liste değişince yeniden çalıştır:
 
     python .github/scripts/icons.py

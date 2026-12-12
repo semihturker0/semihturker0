@@ -1,7 +1,10 @@
 """
 Ortak el çizimi araçları — profildeki bütün görseller aynı "pastel boya" diliyle çizilir.
 
-Titrek çizgiler, karalama dolgular, el yazısı. Görseller durağandır (hareket yok).
+Titrek çizgiler, karalama dolgular, el yazısı. Her görsel üç farklı titremeyle çizilir ve
+kareler sırayla, yavaşça gösterilir ("kaynayan çizgi" — elle çizilmiş animasyonlardaki gibi).
+Hız CYCLE ile ayarlanır; FRAMES = 3
+CYCLE = 2.4   # saniye: üç karenin bir turu (kare başına 0.8 sn)
 Titreme sabit tohumlu: veri değişmedikçe dosya da değişmez.
 
 Yazı: Gochi Hand (SIL OFL 1.1), görsele gömülü — dışarıdan hiçbir şey yüklenmez.
@@ -25,7 +28,17 @@ def style() -> str:
     font = base64.b64encode(_FONT.read_bytes()).decode("ascii")
     return (f'@font-face{{font-family:GH;src:url(data:font/woff2;base64,{font}) format("woff2")}}'
             "text{font-family:GH,'Comic Sans MS','Chalkboard SE','Segoe Print',cursive}"
-            "path{stroke-linecap:round;stroke-linejoin:round}")
+            "path{stroke-linecap:round;stroke-linejoin:round}" + _motion())
+
+
+def _motion() -> str:
+    """Kareleri sırayla gösteren CSS; hareket azaltma tercihinde yalnızca ilk kare görünür."""
+    if FRAMES < 2:
+        return ""
+    delays = "".join(f".f{i}{{animation-delay:-{CYCLE * (FRAMES - i + 1) / FRAMES:.2f}s}}" for i in range(2, FRAMES + 1))
+    return (f".f{{opacity:0;animation:boil {CYCLE}s step-end infinite}}{delays}"
+            f"@keyframes boil{{0%{{opacity:1}}{100 / FRAMES:.2f}%{{opacity:0}}}}"
+            "@media (prefers-reduced-motion:reduce){.f{animation:none}.f1{opacity:1}}")
 
 
 def smooth(pts) -> str:
@@ -119,13 +132,13 @@ class Pen:
 
 
 def wrap(width: int, height: int, draw, alt: str, viewbox: str | None = None, defs: str = "") -> str:
-    """draw(pen, kare_no) her kare için bir kez çağrılır (şu an tek kare)."""
+    """draw(pen, kare_no) her kare için bir kez çağrılır; kareler sırayla görünen katmanlar olur."""
     rng = random.Random(SEED)
     frames = []
     for i in range(1, FRAMES + 1):
         pen = Pen(rng)
         draw(pen, i)
-        frames.append(f'<g>{pen.svg()}</g>')
+        frames.append(f'<g class="f f{i}">{pen.svg()}</g>' if FRAMES > 1 else f'<g>{pen.svg()}</g>')
     vb = viewbox or f"0 0 {width} {height}"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="{vb}" '
             f'role="img" aria-label="{alt}">\n  <style>{style()}</style>\n  {defs}'
