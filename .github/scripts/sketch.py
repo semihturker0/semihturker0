@@ -3,8 +3,7 @@ Ortak el çizimi araçları — profildeki bütün görseller aynı "pastel boya
 
 Titrek çizgiler, karalama dolgular, el yazısı. Her görsel üç farklı titremeyle çizilir ve
 kareler sırayla, yavaşça gösterilir ("kaynayan çizgi" — elle çizilmiş animasyonlardaki gibi).
-Hız CYCLE ile ayarlanır; FRAMES = 3
-CYCLE = 2.4   # saniye: üç karenin bir turu (kare başına 0.8 sn)
+Hız CYCLE ile ayarlanır; FRAMES 1 yapılırsa görseller durağan olur.
 Titreme sabit tohumlu: veri değişmedikçe dosya da değişmez.
 
 Yazı: Gochi Hand (SIL OFL 1.1), görsele gömülü — dışarıdan hiçbir şey yüklenmez.
@@ -19,7 +18,8 @@ ACCENT = "#3fb950"   # fosfor yeşili
 PEN = "#8b949e"      # kurşun kalem: GitHub'ın açık ve koyu temada okunan grisi
 SUN = "#d29922"      # ikinci boya: kehribar
 SEED = 1907
-FRAMES = 1   # 1 = durağan. Daha fazlası aynı resmi farklı titremelerle üst üste çizer (animasyon için).
+FRAMES = 3   # kare sayısı; 1 = durağan
+CYCLE = 2.4   # saniye: karelerin bir turu (kare başına 0.8 sn)
 
 _FONT = pathlib.Path(__file__).resolve().parent.parent / "fonts" / "GochiHand-latin.woff2"
 
