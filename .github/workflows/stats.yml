@@ -1,4 +1,4 @@
-# Profil README'sindeki görselleri (commit takvimi, kart, dil çubuğu, el çizimi grafik) her gün günceller.
+# Profil README'sindeki el çizimi görselleri (kart, dil çubuğu, commit takvimi, haftanın günleri) her gün günceller.
 # Dış servis yok: veri GitHub'ın kendi katkı takviminden, yerleşik GITHUB_TOKEN ile.
 name: stats
 
@@ -24,7 +24,7 @@ jobs:
 
       - name: Değiştiyse commit'le
         run: |
-          git add README.md assets/stats.svg assets/card.svg assets/langs.svg assets/doodle.svg
+          git add README.md assets
           if git diff --cached --quiet; then
             echo "değişiklik yok"
             exit 0
