@@ -6,25 +6,25 @@
 <br><br>
 
 <!-- numbers:start -->
-<img src="assets/numbers.svg?v=050dbc66" alt="1112 commits in the last 12 months; 7 pull requests; 4 public repositories; contributed to 3; longest streak 30 days; 79 active days">
+<img src="assets/numbers.svg?v=4da3ead2" alt="1686 commits in the last 12 months; 7 pull requests; 4 public repositories; contributed to 3; longest streak 31 days; 80 active days">
 <!-- numbers:end -->
 
 <br><br>
 
 <!-- languages:start -->
-<img src="assets/languages.svg?v=a3cd4d84" alt="Languages in public repositories: Rust 78.8%, Slint 18.7%, Shell 1.3%, Inno Setup 0.5%, other 0.7%">
+<img src="assets/languages.svg?v=146291f0" alt="Languages in public repositories: Rust 80.2%, Slint 17.6%, Shell 1.1%, Java 0.3%, other 0.7%">
 <!-- languages:end -->
 
 <br><br>
 
 <!-- calendar:start -->
-<img src="assets/calendar.svg?v=2a12a59d" alt="1095 commits in the last 6 months">
+<img src="assets/calendar.svg?v=57be262c" alt="1669 commits in the last 6 months">
 <!-- calendar:end -->
 
 <br><br>
 
 <!-- weekdays:start -->
-<img src="assets/weekdays.svg?v=5adff21e" alt="Commits by weekday, last 12 months: mon 238, tue 137, wed 175, thu 111, fri 156, sat 144, sun 151">
+<img src="assets/weekdays.svg?v=ccb15b3f" alt="Commits by weekday, last 12 months: mon 305, tue 223, wed 283, thu 154, fri 257, sat 216, sun 248">
 <!-- weekdays:end -->
 
 </div>
