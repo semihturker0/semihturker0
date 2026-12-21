@@ -6,7 +6,7 @@
 <br><br>
 
 <!-- numbers:start -->
-<img src="assets/numbers.svg?v=e0fc0dec" alt="1901 commits in the last 12 months; 7 pull requests; 4 public repositories; contributed to 3; longest streak 38 days; 86 active days">
+<img src="assets/numbers.svg?v=ac6ef5f6" alt="1923 commits in the last 12 months; 7 pull requests; 4 public repositories; contributed to 3; longest streak 39 days; 87 active days">
 <!-- numbers:end -->
 
 <br><br>
@@ -18,13 +18,13 @@
 <br><br>
 
 <!-- calendar:start -->
-<img src="assets/calendar.svg?v=e2f7a53a" alt="1884 commits in the last 6 months">
+<img src="assets/calendar.svg?v=89fc7be4" alt="1907 commits in the last 6 months">
 <!-- calendar:end -->
 
 <br><br>
 
 <!-- weekdays:start -->
-<img src="assets/weekdays.svg?v=b16fb051" alt="Commits by weekday, last 12 months: mon 339, tue 258, wed 304, thu 211, fri 281, sat 242, sun 265">
+<img src="assets/weekdays.svg?v=19531487" alt="Commits by weekday, last 12 months: mon 342, tue 258, wed 304, thu 211, fri 281, sat 242, sun 285">
 <!-- weekdays:end -->
 
 </div>
