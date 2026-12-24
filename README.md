@@ -18,7 +18,7 @@
 <br><br>
 
 <!-- calendar:start -->
-<img src="assets/calendar.svg?v=8d21a1c6" alt="1965 commits in the last 6 months">
+<img src="assets/calendar.svg?v=0c55f94e" alt="1965 commits in the last 6 months">
 <!-- calendar:end -->
 
 <br><br>
